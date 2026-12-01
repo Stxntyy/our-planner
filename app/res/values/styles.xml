@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ocean</item>
+        <item name="android:statusBarColor">@color/ocean_top</item>
+        <item name="android:navigationBarColor">@color/ocean</item>
+        <item name="android:colorAccent">#7fe3d4</item>
+    </style>
+    <color name="ocean">#041726</color>
+    <color name="ocean_top">#063047</color>
+</resources>
