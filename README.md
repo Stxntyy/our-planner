@@ -12,11 +12,10 @@ John & Kaitlyn's shared planner — events, to-dos, bills, plan and wishlists.
 | `web/public/` | The planner itself (served by the Worker as static assets) |
 | `worker/worker.js` | Cloudflare Worker `our-planner`: static assets + sync API on D1 |
 | `app/` | Android wrapper (WebView) and `build.sh` |
-| `.github/workflows/android.yml` | Builds, signs and releases the APK when `app/` changes |
+| `dist/` | The current signed APK and its `version.json` |
+| `.github/workflows/android.yml` | Publishes `dist/` as the latest release when `dist/version.json` changes |
 
 ## Updates
 
 - Changes to `web/public/` show up in the app the next time it opens — no reinstall.
-- Changes to `app/` build a new release; the app shows **Update app** in its menu, which downloads it and opens Android's installer.
-
-Signing secrets (repo Settings → Secrets and variables → Actions): `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`.
+- App changes: build and sign with `app/build.sh <code> <name>`, copy the APK and `version.json` into `dist/`, push. GitHub publishes the release and the app shows **Update app** in its menu.
