@@ -549,7 +549,7 @@ const storeName=k=>(STORES.find(s=>s[0]===k)||[0,'Other store'])[1];
 const SPEC={
  events:{title:'Event',f:[['title','Title','text',1],['kind','Type','seg',0,[['event','Event'],['trip','Trip'],['birthday','Birthday'],['anniv','Anniversary']]],['who','Whose','who'],['date','Date','date'],['end','End date (trips)','date',0,0,'kind=trip'],['time','Time','time',0,0,'kind=event|trip'],['location','Location','text'],['cost','Planned cost ($)','num'],['goal','Savings goal ($)','num',0,0,'kind=event|trip'],['remind','Remind us','sel',0,REM],['notes','Notes','area']]},
  todos:{title:'To-do',f:[['title','What needs doing','text',1],['who','Whose','who'],['date','Day','date'],['time','Time','time'],['location','Location','text'],['remind','Remind me','sel',0,REM],['notes','Notes','area']]},
- bills:{title:'Bill',f:[['name','Bill name','text',1],['icon','Icon','icon'],['amount','Amount ($)','num',1],['varies','$ changes','check',0,''],['who','Whose bill','who'],['pct','Your share of this bill %','num',0,0,'who=both'],['freq','How often','seg',0,[['monthly','Monthly'],['quarterly','Every 3 months'],['yearly','Yearly'],['once','One time']]],['start','Due date','date',0,0,'freq=quarterly|yearly|once'],['pay','Paid','seg',0,[['oop','Out of pocket'],['flex','Flex (twice a month)']],'freq=monthly'],['due','Due day of the month','num',0,0,'freq=monthly&pay=oop'],['fd1','First flex day','num',0,0,'freq=monthly&pay=flex'],['fd2','Second flex day','num',0,0,'freq=monthly&pay=flex'],['until','Last payment (optional)','month',0,0,'freq=monthly'],['notes','Notes','area']]},
+ bills:{title:'Bill',f:[['name','Bill name','text',1],['icon','Icon','icon'],['amount','Amount ($)','num',1],['varies','$ changes','check',0,''],['who','Whose bill','who'],['pct','Your share of this bill %','num',0,0,'who=both'],['freq','How often','seg',0,[['monthly','Monthly'],['quarterly','Every 3 months'],['yearly','Yearly'],['once','One time']]],['start','Due date','date',0,0,'freq=quarterly|yearly|once'],['pay','Paid','seg',0,[['oop','Out of pocket'],['flex','Flex (twice a month)']],'freq=monthly'],['due','Due day of the month','num',0,0,'freq=monthly&pay=oop'],['fd1','First flex day','num',0,0,'freq=monthly&pay=flex'],['fd2','Second flex day','num',0,0,'freq=monthly&pay=flex'],['fa1','First payment ($)','num',0,0,'freq=monthly&pay=flex'],['fa2','Second payment ($)','num',0,0,'freq=monthly&pay=flex'],['until','Last payment (optional)','month',0,0,'freq=monthly'],['notes','Notes','area']]},
  wishes:{title:'Wishlist item',f:[['url','Paste the item link','text'],['name','Item name','text',1],['price','Price ($)','num'],['who','Whose list','who'],['store','Store','sel',0,[...STORES.map(s=>[s[0],s[1]]),['other','Other store']]],['month','Plan to buy in','month'],['want','How much do you want it?','want'],['notes','Notes (size, color, scent…)','area']]},
  config:{title:'Settings',f:[['theme','Theme','theme'],['ca','',  'color'],['cb','','color'],['na','Your name','text',1],['nb','Her name','text',1],['f1','Default first flex day','num'],['f2','Default second flex day','num']]}
 };
@@ -559,6 +559,11 @@ SPEC.bills.f[5][1]=null;
 function shares(b){const amt=+b.amount||0;if(b.who==='a')return{a:amt,b:0};if(b.who==='b')return{a:0,b:amt};let p=b.pct===''||b.pct==null?50:+b.pct;p=Math.min(100,Math.max(0,p))/100;return{a:amt*p,b:amt*(1-p)}}
 function flexDays(dim){return(S.config.flex||[1,15]).map(d=>Math.min(dim,Math.max(1,Math.round(+d)||1)))}
 function billFlex(bill,dim){const def=flexDays(dim),c=(v,f)=>{const n=Math.round(+v);return n>=1?Math.min(dim,n):f};return[...new Set([c(bill.fd1,def[0]),c(bill.fd2,def[1]??def[0])])].sort((p,q)=>p-q)}
+function flexPays(bill,dim){const def=flexDays(dim),c=(v,f)=>{const n=Math.round(+v);return n>=1?Math.min(dim,n):f};
+ const d1=c(bill.fd1,def[0]),d2=c(bill.fd2,def[1]??def[0]),amt=+bill.amount||0;
+ let w1=.5;if(bill.fa1!==''&&bill.fa1!=null&&amt>0)w1=Math.min(1,Math.max(0,(+bill.fa1||0)/amt));
+ if(d1===d2)return[[d1,1]];return[[d1,w1],[d2,1-w1]].filter(p=>p[1]>0).sort((p,q)=>p[0]-q[0])}
+const flexUneven=b=>b.fa1!==''&&b.fa1!=null&&+b.amount>0&&Math.abs((+b.fa1)-(+b.amount)/2)>.005;
 const isYearly=x=>x.kind==='birthday'||x.kind==='anniv';
 function occurs(b,y,m){const f=b.freq||'monthly';
  if(f==='monthly'){if(b.until&&mKey(y,m)>b.until)return null;return'm'}
@@ -576,7 +581,7 @@ function monthBills(y,m){
   (days[d]=days[d]||[]).push({bill,a,b,k,lg,pa,pb,px,split,paid,partial,paidA,paidB,amt});
   for(const[kk,v,pdn]of[['a',a,paidA],['b',b,paidB]]){if(!v)continue;T[kk][bk]+=v;T[kk].total+=v;if(!pdn)T[kk].left+=v}};
  for(const bill of S.bills){const o=occurs(bill,y,m);if(!o)continue;const sh=shares(bill),joint=bill.who==='both';
-  if(o==='m'&&bill.pay==='flex'){const bd=billFlex(bill,dim);bd.forEach(d=>add(d,bill,sh.a/bd.length,sh.b/bd.length,joint?'flex':'solo'))}
+  if(o==='m'&&bill.pay==='flex'){flexPays(bill,dim).forEach(([d,w])=>add(d,bill,sh.a*w,sh.b*w,joint?'flex':'solo'))}
   else add(o==='m'?Math.min(dim,Math.max(1,Math.round(+bill.due)||1)):o,bill,sh.a,sh.b,joint?'oop':'solo')}
  return{days,T,dim}}
 function findEntry(k){const[mk,,d]=k.split('_'),[y,m]=mk.split('-').map(Number);return((monthBills(y,m-1).days[+d])||[]).find(e=>e.k===k)}
@@ -765,12 +770,12 @@ const iconOf=b=>BICONS[b.icon]?b.icon:guessIcon(b.name);
 const svgIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BICONS[k][1]}"/></svg>`;
 const bicon=(b,sm)=>`<span class="bic ${sm?'sm':''} w-${esc(b.who)}" title="${esc(BICONS[iconOf(b)][0])}">${svgIcon(iconOf(b))}</span>`;
 function billRow(b){const sh=shares(b),meta=[],fx=billFlex(b,31),f=b.freq||'monthly';
- if(f==='monthly')meta.push(b.pay==='flex'?`Flex · ${fx.map(ord).join(' &amp; ')}`:`Out of pocket · due the ${ord(b.due)}`);
+ if(f==='monthly')meta.push(b.pay==='flex'?(flexUneven(b)?`Flex · ${flexPays(b,31).map(([d,w])=>{const v=(+b.amount||0)*w;return ord(d)+' $'+(Math.abs(v-Math.round(v))<.005?Math.round(v):v.toFixed(2))}).join(' · ')}`:`Flex · ${fx.map(ord).join(' &amp; ')}`):`Out of pocket · due the ${ord(b.due)}`);
  else{const nd=nextDue(b);meta.push({quarterly:'Every 3 months',yearly:'Yearly',once:'One time'}[f]+(nd?(f==='once'?' · ':' · next ')+fmtD(nd):''))}
  if(b.until&&f==='monthly')meta.push('last payment '+mLabel(b.until));
  if(b.varies)meta.push('<span class="tag vary">$ changes</span>');
  if(b.who==='both')meta.push(`<span class="ca">${esc(N('a'))} ${money(sh.a)}</span> / <span class="cb">${esc(N('b'))} ${money(sh.b)}</span>`);
- if(f==='monthly'&&b.pay==='flex')meta.push(`each payday: ${b.who!=='b'?`<span class="ca">${money(sh.a/fx.length)}</span>`:''}${b.who==='both'?' + ':''}${b.who!=='a'?`<span class="cb">${money(sh.b/fx.length)}</span>`:''}`);
+ if(f==='monthly'&&b.pay==='flex'&&!flexUneven(b))meta.push(`each payday: ${b.who!=='b'?`<span class="ca">${money(sh.a/fx.length)}</span>`:''}${b.who==='both'?' + ':''}${b.who!=='a'?`<span class="cb">${money(sh.b/fx.length)}</span>`:''}`);
  return`<div class="item w-${esc(b.who)}" data-act="edit" data-col="bills" data-id="${esc(b.id)}">${bicon(b)}<div class="ibody"><div class="it">${esc(b.name)}</div><div class="im">${meta.join(' · ')}</div></div><div class="amt">${b.varies?'~':''}${money(b.amount)}${f==='monthly'?'<small>/mo</small>':''}</div></div>`}
 
 function vPlan(){
@@ -874,6 +879,12 @@ function fieldHTML(f,v){const[k,label,type,req,opts,whenC]=f;
  if(type==='area')return`<div class="fld"${w}><label for="${id}">${esc(label)}</label><textarea id="${id}" name="${k}">${esc(val)}</textarea></div>`;
  const it={text:'text',date:'date',time:'time',month:'month',num:'text'}[type];
  return`<div class="fld"${w}><label for="${id}">${esc(label)}${req?' <span aria-hidden="true">*</span>':''}</label><input id="${id}" name="${k}" type="${it}" value="${esc(val)}" ${type==='num'?'inputmode="decimal"':''} ${k==='url'?'inputmode="url" placeholder="https://…"':''} autocomplete="off"></div>`}
+function flexFill(t){if(!sh||sh.col!=='bills'||!/^(amount|fa1|fa2)$/.test(t.name))return;const fm=$('#sheetForm'),A=fm.querySelector('[name=amount]'),P1=fm.querySelector('[name=fa1]'),P2=fm.querySelector('[name=fa2]');if(!A||!P1||!P2)return;
+ const amt=parseFloat(A.value),r=v=>String(Math.round(Math.max(0,v)*100)/100);
+ const half=amt>0?r(amt/2):'';P1.placeholder=half;P2.placeholder=half;if(!(amt>0))return;
+ if(t.name==='fa2'){if(P2.value==='')P1.value='';else P1.value=r(amt-parseFloat(P2.value))}
+ else if(P1.value!==''){P2.value=r(amt-parseFloat(P1.value))}
+ else if(t.name==='fa1')P2.value=''}
 function defaults(col){const df=S.config.flex||[1,15];return{freq:'monthly',fd1:df[0],fd2:df[1]??df[0],who:me,kind:'event',pay:'oop',pct:50,due:1,remind:col==='events'?'1440':'',want:3,store:'amazon'}}
 function applyWhen(){const fm=$('#sheetForm');fm.querySelectorAll('[data-when]').forEach(el=>{el.hidden=!el.dataset.when.split('&').every(cond=>{const[k,v]=cond.split('=');const c=fm.querySelector(`[name="${k}"]:checked`)||fm.querySelector(`select[name="${k}"]`);return c&&v.split('|').includes(c.value)})})}
 function openSheet(col,item,preset){
@@ -889,7 +900,7 @@ function openSheet(col,item,preset){
  const fl=SPEC[col].f.map(f=>fieldHTML(f,col==='wishes'&&f[0]==='want'?wantOf(v):v[f[0]]));
  $('#shBody').innerHTML=search+fl.join('')+extra;
  const dl=$('#shDel');dl.hidden=isNew||col==='config';dl.textContent='Delete';
- $('#sheet').hidden=false;applyWhen();
+ $('#sheet').hidden=false;applyWhen();{const A=$('#sheetForm [name=amount]');if(A)flexFill(A)}
  const wq=$('#wq');if(wq)wq.addEventListener('input',()=>{document.querySelectorAll('.stores a').forEach(a=>{const s=STORES.find(x=>x[0]===a.dataset.s);a.href=s[2]+encodeURIComponent(wq.value.trim())})});
   const first=$('#shBody input:not([type=radio])');if(first&&isNew&&col!=='wishes')setTimeout(()=>first.focus(),50);
 }
@@ -901,7 +912,7 @@ document.addEventListener('paste',e=>{if(!sh||sh.col!=='wishes'||!$('#ph'))retur
 document.addEventListener('click',e=>{if(e.target.id==='phx'&&sh){sh.img='';$('#ph').innerHTML='<span>Paste a picture here, or choose one</span>';e.target.remove()}});
 function closeSheet(){$('#sheet').hidden=true;sh=null;applyLook()}
 $('#sheetForm').addEventListener('change',e=>{if(e.target.type==='radio'&&/^c[ab]$/.test(e.target.name)){const cu=e.target.closest('.sw').querySelector('.custom');cu.classList.remove('on')}previewLook();applyWhen();if(e.target.name==='kind'&&/birthday|anniv/.test(e.target.value)){const r=$('#f_remind');if(r&&(r.value===''||r.value==='1440'))r.value='10080'}if(e.target.name==='url')autoFromUrl()});
-$('#sheetForm').addEventListener('input',e=>{if(e.target.type==='color'){e.target.closest('.sw').querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);const cu=e.target.closest('.custom');cu.classList.add('on');cu.style.setProperty('--cc',e.target.value);previewLook()}if(e.target.name==='url')autoFromUrl()});
+$('#sheetForm').addEventListener('input',e=>{flexFill(e.target);if(e.target.type==='color'){e.target.closest('.sw').querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);const cu=e.target.closest('.custom');cu.classList.add('on');cu.style.setProperty('--cc',e.target.value);previewLook()}if(e.target.name==='url')autoFromUrl()});
 function autoFromUrl(){const fm=$('#sheetForm'),u=fm.url.value.trim();let h='',p='';try{const x=new URL(/^https?:\/\//i.test(u)?u:'https://'+u);h=x.hostname;p=x.pathname}catch(e){return}
  const s=STORES.find(s=>s[3].test(h));if(s&&fm.store)fm.store.value=s[0];else if(h.includes('.')&&fm.store)fm.store.value='other';
  if(fm.name&&!fm.name.value){const seg=p.split('/').filter(z=>/[a-z]-[a-z]/i.test(z)&&z.length>6).sort((a,b)=>b.length-a.length)[0];if(seg)fm.name.value=decodeURIComponent(seg).replace(/\.\w+$/,'').replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).slice(0,90)}}
