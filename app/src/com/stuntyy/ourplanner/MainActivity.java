@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
     // ---- In-app updates from GitHub Releases ----
     private static final String REL = "https://github.com/Stxntyy/our-planner/releases/latest/download/";
     private boolean pendingInstall = false;
+    private boolean askedNotify = false;
     private long dlId = -1;
 
     private int curCode() {
@@ -124,6 +125,14 @@ public class MainActivity extends Activity {
                     try { JSONObject o = new JSONObject(); o.put("code", 0); o.put("cur", curCode()); o.put("curName", curName()); js("window.onAppUpdate&&onAppUpdate(" + o + ")"); } catch (Exception ignored) {}
                 }
             }).start();
+        }
+        @JavascriptInterface public void setAlarms(String json) {
+            Reminders.save(MainActivity.this, json);
+            if (Build.VERSION.SDK_INT >= 33 && !askedNotify && json.length() > 2
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                askedNotify = true;
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7));
+            }
         }
         @JavascriptInterface public void install() { runOnUiThread(MainActivity.this::startUpdate); }
     }
