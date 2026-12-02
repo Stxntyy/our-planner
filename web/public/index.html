@@ -292,6 +292,7 @@ body,:root[data-sea=beach] body{background:transparent!important}
 :root[data-sea=beach] .sea{background:radial-gradient(130% 34% at 50% 108%,#f3d9a4d9,#e9c98b66 45%,transparent 70%),linear-gradient(var(--bgt),var(--bgb) 80%)}
 .who #mename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:32px;height:32px;display:grid;place-items:center;background:var(--me);color:#04263a;font-weight:800;flex:none}
+.msw button:disabled,.mgrid button:disabled,.yrow button:disabled{opacity:.28;pointer-events:none}
 #menu{position:fixed;inset:0;z-index:25}#menu[hidden]{display:none}
 .drow[hidden],.dver[hidden]{display:none!important}#updRow{border-color:var(--acc);color:var(--acc)}.dver{margin-top:auto;font-size:12px;color:var(--mute);text-align:center;padding-top:10px}
 #menubtn{position:relative}#menubtn.dot:after{content:'';position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:3px;background:#ff7aa2;box-shadow:0 0 0 2px var(--bgt)}
@@ -529,6 +530,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''};
 const fmtT=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(m)+' '+ap};
 const mKey=(y,m)=>y+'-'+pad(m+1);
+const START={y:2026,m:11},SK=START.y*12+START.m,beforeStart=(y,m)=>y*12+m<SK;
 const mLabel=k=>{const[y,m]=String(k).split('-').map(Number);return y&&m?MON[m-1]+' '+y:''};
 const ord=n=>{n=+n||1;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 const when=x=>{const d=pd(x.date);if(!d)return null;if(x.time){const[h,m]=x.time.split(':');d.setHours(+h,+m)}else d.setHours(9,0);return d};
@@ -565,7 +567,7 @@ function flexPays(bill,dim){const def=flexDays(dim),c=(v,f)=>{const n=Math.round
  if(d1===d2)return[[d1,1]];return[[d1,w1],[d2,1-w1]].filter(p=>p[1]>0).sort((p,q)=>p[0]-q[0])}
 const flexUneven=b=>b.fa1!==''&&b.fa1!=null&&+b.amount>0&&Math.abs((+b.fa1)-(+b.amount)/2)>.005;
 const isYearly=x=>x.kind==='birthday'||x.kind==='anniv';
-function occurs(b,y,m){const f=b.freq||'monthly';
+function occurs(b,y,m){const f=b.freq||'monthly';if(beforeStart(y,m))return null;
  if(f==='monthly'){if(b.until&&mKey(y,m)>b.until)return null;return'm'}
  const sd=pd(b.start);if(!sd)return null;const diff=(y*12+m)-(sd.getFullYear()*12+sd.getMonth());
  if(diff<0||(f==='once'&&diff)||(f==='quarterly'&&diff%3)||(f==='yearly'&&diff%12))return null;
@@ -612,8 +614,8 @@ async function saveConfig(c){S.config=c;if(db){try{await db.doc('config/main').s
 function startLocal(){mode='local';const L=ls.get('op.data',null);if(L){for(const c of COLS)S[c]=Array.isArray(L[c])?L[c]:[];if(L.config)S.config=L.config;if(S.config.names&&/^wife$/i.test(S.config.names.b||'')){S.config.names.b='Kaitlyn';persistLocal()}}render()}
 
 /* ---------- small pieces ---------- */
-const mSw=()=>{const nw=new Date();return`<div class="msw"><button data-act="mprev" aria-label="Previous month">‹</button><button class="mlabel" data-act="mpick" aria-expanded="${pickOpen}">${new Date(cur.y,cur.m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})} <span aria-hidden="true">${pickOpen?'▴':'▾'}</span></button><button data-act="mnext" aria-label="Next month">›</button></div>
-${pickOpen?`<div class="mpick"><div class="yrow"><button data-act="yprev" aria-label="Previous year">‹</button><b>${py}</b><button data-act="ynext" aria-label="Next year">›</button></div><div class="mgrid">${MON.map((mm,i)=>`<button data-act="mset" data-m="${i}" class="${py===cur.y&&i===cur.m?'on':''} ${py===nw.getFullYear()&&i===nw.getMonth()?'now':''}">${mm}</button>`).join('')}</div><button class="btn sm" data-act="mtoday">Back to this month</button></div>`:''}`};
+const mSw=()=>{const nw=new Date();return`<div class="msw"><button data-act="mprev" aria-label="Previous month" ${cur.y*12+cur.m<=SK?'disabled':''}>‹</button><button class="mlabel" data-act="mpick" aria-expanded="${pickOpen}">${new Date(cur.y,cur.m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})} <span aria-hidden="true">${pickOpen?'▴':'▾'}</span></button><button data-act="mnext" aria-label="Next month">›</button></div>
+${pickOpen?`<div class="mpick"><div class="yrow"><button data-act="yprev" aria-label="Previous year" ${py<=START.y?'disabled':''}>‹</button><b>${py}</b><button data-act="ynext" aria-label="Next year">›</button></div><div class="mgrid">${MON.map((mm,i)=>`<button data-act="mset" data-m="${i}" ${beforeStart(py,i)?'disabled':''} class="${py===cur.y&&i===cur.m?'on':''} ${py===nw.getFullYear()&&i===nw.getMonth()?'now':''}">${mm}</button>`).join('')}</div><button class="btn sm" data-act="mtoday">Back to this month</button></div>`:''}`};
 const filterBar=k=>`<div class="seg" style="margin-bottom:12px">${[['all','Everything'],['a',N('a')],['b',N('b')],['both','Shared']].map(([v,l])=>`<button class="chip c-${v} ${filt[k]===v?'on':''}" data-act="filt" data-k="${k}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
 const pass=(k,x)=>filt[k]==='all'||x.who===filt[k]||(filt[k]!=='both'&&x.who==='both'&&k!=='wishes');
 function gcal(x){const d=pd(x.date);if(!d)return'';const f=t=>t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate());let dates;
@@ -956,10 +958,10 @@ document.addEventListener('click',async e=>{
  else if(a==='snd'){OFX.toggle();toast(OFX.on?'Sounds on':'Sounds off');render()}
  else if(a==='swapme'){me=me==='a'?'b':'a';ls.set('op.me',me);OFX.bloop(me==='a'?520:660,.08);toast('Using as '+N(me));render()}
  else if(a==='mpick'){pickOpen=!pickOpen;py=cur.y;render()}
- else if(a==='yprev'||a==='ynext'){py+=a==='ynext'?1:-1;OFX.bloop(a==='ynext'?620:420,.07);render()}
- else if(a==='mset'){cur={y:py,m:+el.dataset.m};pickOpen=false;OFX.cheer(e.clientX,e.clientY);render()}
+ else if(a==='yprev'||a==='ynext'){if(a==='yprev'&&py<=START.y)return;py+=a==='ynext'?1:-1;OFX.bloop(a==='ynext'?620:420,.07);render()}
+ else if(a==='mset'){if(beforeStart(py,+el.dataset.m))return;cur={y:py,m:+el.dataset.m};pickOpen=false;OFX.cheer(e.clientX,e.clientY);render()}
  else if(a==='mtoday'){const d=new Date();cur={y:d.getFullYear(),m:d.getMonth()};py=cur.y;pickOpen=false;render()}
- else if(a==='mprev'||a==='mnext'){OFX.bloop(a==='mnext'?600:440,.07);const d=new Date(cur.y,cur.m+(a==='mnext'?1:-1),1);cur={y:d.getFullYear(),m:d.getMonth()};render()}
+ else if(a==='mprev'||a==='mnext'){const d=new Date(cur.y,cur.m+(a==='mnext'?1:-1),1);if(beforeStart(d.getFullYear(),d.getMonth()))return;OFX.bloop(a==='mnext'?600:440,.07);cur={y:d.getFullYear(),m:d.getMonth()};render()}
  else if(a==='tlp'||a==='tln'){const t=$('#tl');if(t)t.scrollBy({left:(a==='tln'?1:-1)*(t.clientWidth*.8),behavior:'smooth'})}
  else if(a==='filt'){filt[el.dataset.k]=el.dataset.v;if(el.dataset.k==='wishes')ls.set('op.wf',el.dataset.v);render()}
  else if(a==='extras'){openEx=!openEx;render()}
