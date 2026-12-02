@@ -140,7 +140,7 @@ nav svg,.icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-wi
 @media(min-width:640px){h1{font-size:40px}}
 /* ===== Deep Ocean ===== */
 body{background:linear-gradient(#063047,#041726 75%) fixed}
-.sea{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;clip-path:inset(0)}html,body{overflow-x:hidden;max-width:100vw;overscroll-behavior:none;touch-action:manipulation}
+.sea{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;clip-path:inset(0)}html{overflow-x:clip;overscroll-behavior-y:none}body{overflow-x:clip;max-width:100vw;touch-action:manipulation}
 .blob{position:absolute;width:480px;height:480px;margin:-80px;border-radius:50%;background:radial-gradient(closest-side,var(--bc),transparent)!important;opacity:.7;will-change:transform;animation:drift 16s ease-in-out infinite alternate}
 .blob.b1{--bc:#13a8b8;top:-80px;left:-90px}.blob.b2{--bc:#3d4fd6;top:35%;right:-140px;animation-delay:-6s}.blob.b3{--bc:#c4508e;bottom:-110px;left:5%;animation-delay:-11s}
 @keyframes drift{50%{transform:translate(60px,50px) scale(1.2)}100%{transform:translate(-30px,100px) scale(.9)}}
