@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
     private void startUpdate() {
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             pendingInstall = true;
-            msg("Allow Our Planner to install updates, then come back");
+            msg("Allow ePlanner to install updates, then come back");
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
             return;
         }
@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
             if (old.exists()) old.delete();
             DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
             DownloadManager.Request r = new DownloadManager.Request(Uri.parse(REL + "OurPlanner.apk"));
-            r.setTitle("Our Planner update");
+            r.setTitle("ePlanner update");
             r.setMimeType("application/vnd.android.package-archive");
             r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
             r.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "OurPlanner-update.apk");
