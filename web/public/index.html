@@ -533,6 +533,12 @@ nav.tabs button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);colo
 .kfx i{position:absolute;left:0;top:0;font-style:normal;font-size:15px;line-height:1;transform:translate(-50%,-50%);animation:kfx 1.1s cubic-bezier(.15,.7,.3,1) forwards;text-shadow:0 1px 3px #0005}
 @keyframes kfx{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 30px)) rotate(var(--r)) scale(var(--s))}}
 @media(prefers-reduced-motion:reduce){.tag.bday,.tag.anniv,.item.k-birthday:after,.item.k-anniv:after{animation:none}}
+
+.item.hol{background:linear-gradient(100deg,#ffd76a1f,#ffffff08)!important;border:1px dashed #ffd76a66!important;cursor:default;padding-top:8px;padding-bottom:8px}
+.item.hol .dblk b{color:#ffd76a!important}.item.hol .it{font-weight:600}
+.tag.holt{background:#ffd76a!important;color:#3a2a00!important}
+.ci i.w-hol{background:#ffd76a;border-left-color:#ffd76a}
+.ci i.w-both{background:var(--split)!important;border-left-color:transparent}
 </style><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><script>window.OP_CLOUD=true</script></head><body>
 <div class="sea" aria-hidden="true"><div class="rays"></div><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <div class="app">
@@ -545,6 +551,7 @@ nav.tabs button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);colo
   <div class="dhead"><b>Menu</b><button class="icon" data-act="menu" aria-label="Close menu">✕</button></div>
   <button class="drow" data-act="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
   <button class="drow" data-act="snd" id="sndbtn"></button>
+  <button class="drow" data-act="holtog" id="holbtn"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span></span></button>
   <button class="drow" data-act="setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Theme, colors &amp; names</button>
   <button class="drow" data-act="swapme" id="swapRow"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span></span></button>
   <button class="drow" data-act="ioout"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Back up data</button>
@@ -697,6 +704,16 @@ function gcal(x){const d=pd(x.date);if(!d)return'';const f=t=>t.getFullYear()+pa
  if(x.time){const s=when(x),e=new Date(s.getTime()+3600000),g=t=>f(t)+'T'+pad(t.getHours())+pad(t.getMinutes())+'00';dates=g(s)+'/'+g(e)}
  else{const e=pd(x.end)||new Date(d);e.setDate(e.getDate()+1);dates=f(d)+'/'+f(e)}
  return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title||'')+'&dates='+dates+(isYearly(x)?'&recur='+encodeURIComponent('RRULE:FREQ=YEARLY'):'')+(x.location?'&location='+encodeURIComponent(x.location):'')+(x.notes?'&details='+encodeURIComponent(x.notes):'')}
+function easterD(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
+const nthWd=(y,m,wd,n)=>{const f=new Date(y,m,1).getDay();return new Date(y,m,1+(wd-f+7)%7+(n-1)*7)},lastWd=(y,m,wd)=>{const L=new Date(y,m+1,0);return new Date(y,m,L.getDate()-(L.getDay()-wd+7)%7)};
+const HOLC={};const holOn=()=>ls.get('op.hol',true);
+function holidaysY(y){if(HOLC[y])return HOLC[y];const D=(m,d)=>new Date(y,m,d);
+ const L=[[D(0,1),"New Year's Day",'🎆'],[nthWd(y,0,1,3),'Martin Luther King Jr. Day','✊'],[D(1,14),"Valentine's Day",'💘'],[nthWd(y,1,1,3),"Presidents' Day",'🇺🇸'],[D(2,17),"St. Patrick's Day",'☘️'],[easterD(y),'Easter','🐣'],[nthWd(y,4,0,2),"Mother's Day",'💐'],[lastWd(y,4,1),'Memorial Day','🇺🇸'],[nthWd(y,5,0,3),"Father's Day",'👔'],[D(5,19),'Juneteenth','✊'],[D(6,4),'Independence Day','🎇'],[nthWd(y,8,1,1),'Labor Day','🛠️'],[nthWd(y,9,1,2),'Columbus / Indigenous Peoples’ Day','🧭'],[D(9,31),'Halloween','🎃'],[D(10,11),'Veterans Day','🎖️'],[nthWd(y,10,4,4),'Thanksgiving','🦃'],[D(11,24),'Christmas Eve','🎄'],[D(11,25),'Christmas','🎄'],[D(11,31),"New Year's Eve",'🥂']];
+ return HOLC[y]=L.map(([d,t,e])=>({id:'hol-'+ymd(d),title:t,emo:e,date:ymd(d),kind:'holiday',who:'hol',_hol:1}))}
+function holBetween(a,b){if(!holOn())return[];const out=[];for(let y=+a.slice(0,4);y<=+b.slice(0,4);y++)holidaysY(y).forEach(h=>{if(h.date>=a&&h.date<=b)out.push(h)});return out}
+const holMonth=(y,m)=>holBetween(ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0)));
+function holRow(h){const d=pd(h.date);return`<div class="item hol"><div class="dblk"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div><div class="ibody"><div class="it"><span class="tag holt">${h.emo} Holiday</span>${esc(h.title)}</div><div class="im">${fmtD(h.date)}</div></div></div>`}
+const rowOf=(x,col)=>x._hol?holRow(x):itemRow(x,col);
 function itemRow(x,col){
  const d=pd(x.date),st=remindState(x),meta=[];
  if(col==='todos'&&x.date)meta.push(fmtD(x.date));
@@ -737,7 +754,7 @@ const addBtn=(col,l)=>readOnly?'':`<button class="btn primary" data-act="add" da
 function vHome(){
  const n=new Date(),t=ymd(n),lim=ymd(addDays(n,21)),mb=monthBills(n.getFullYear(),n.getMonth());
  const evs=S.events.map(x=>({...asOcc(x),_c:'events'})),tds=S.todos.filter(x=>!x.done).map(x=>({...x,_c:'todos'}));
- const up=[...evs,...tds].filter(x=>x.date&&((x.end||x.date)>=t||x._c==='todos')&&x.date<=lim).sort(byWhen).slice(0,8);
+ const up=[...evs,...tds].filter(x=>x.date&&((x.end||x.date)>=t||x._c==='todos')&&x.date<=lim).concat(holBetween(t,lim)).sort(byWhen).slice(0,8);
  const heads=[...evs,...tds].filter(x=>remindState(x)==='soon');
  const soon=[];const cache={};
  for(let i=0;i<8;i++){const d=addDays(n,i),k=d.getFullYear()+'-'+d.getMonth();cache[k]=cache[k]||monthBills(d.getFullYear(),d.getMonth());(cache[k].days[d.getDate()]||[]).forEach(e=>soon.push({...e,d}))}
@@ -747,7 +764,7 @@ function vHome(){
  ${heads.length?`<div class="heads"><b>Heads up</b>${heads.map(x=>`<div data-act="edit" data-col="${x._c}" data-id="${esc(x.id)}">${esc(x.title)} · ${fmtD(x.date)}${x.time?' '+fmtT(x.time):''}${x._age?(x.kind==='birthday'?` · turns ${x._age}`:` · ${x._age} years`):''}</div>`).join('')}</div>`:''}
  <div class="duo" data-act="tab" data-tab="bills" style="cursor:pointer">${['a','b'].map(k=>`<div class="pc p-${k}" style="--p:${pctPaid(mb,k)}"><div class="pn"><span class="dot w-${k}"></span>${esc(N(k))}</div><div class="big">${money(mb.T[k].left)}</div><div class="of">of ${money(mb.T[k].total)}</div></div>`).join('')}</div>
  <h2>Quick add</h2><div class="quick">${[['events','Event'],['todos','To-do'],['bills','Bill'],['wishes','Wish']].map(([c,l])=>`<button data-act="add" data-col="${c}"><b>＋</b>${l}</button>`).join('')}</div></div><div>
- <h2>Coming up</h2>${up.length?`<div class="list">${up.map(x=>itemRow(x,x._c)).join('')}</div>`:empty('Nothing on the calendar for the next three weeks.','events','Add an event')}
+ <h2>Coming up</h2>${up.length?`<div class="list">${up.map(x=>rowOf(x,x._c)).join('')}</div>`:empty('Nothing on the calendar for the next three weeks.','events','Add an event')}
  <h2>Bills in the next 7 days</h2>${soon.length?`<div class="card">${soon.map(e=>`<div class="hb ${e.paid?'isPaid':''}">${bicon(e.bill,1)}<div class="hbb"><div class="hbn">${MON[e.d.getMonth()]} ${e.d.getDate()} · ${esc(e.bill.name)}${e.bill.pay==='flex'&&(e.bill.freq||'monthly')==='monthly'?' <i>flex</i>':''}</div><div class="hbm">${e.a?`<span class="ca">${esc(N('a'))} ${money(e.a)}</span>`:''}${e.b?`<span class="cb">${esc(N('b'))} ${money(e.b)}</span>`:''}</div>${payStatus(e)}</div>${payBtn(e)}</div>`).join('')}</div>`:empty('No bills due this week.')}</div></div>`}
 function welcome(){if(ls.get('op.welcomed',false))return'';
  const steps=[['Pick your names, colors and theme',!!(S.config.colors&&S.config.colors.a),'setup',''],['Add your bills',S.bills.length>0,'add','bills'],['Add birthdays and anniversaries',S.events.some(isYearly),'add','events','birthday'],['Add things you want',S.wishes.length>0,'add','wishes']];
@@ -768,7 +785,7 @@ function calGrid(t,map){const{y,m}=cur,first=new Date(y,m,1).getDay(),dim=new Da
   h+=`<button class="cd ${ds===td?'today':''} ${ds===sel?'sel':''} ${it.length?'has':''}" data-act="calday" data-t="${t}" data-d="${ds}" aria-label="${fmtD(ds)}${it.length?', '+it.length+(it.length===1?' item':' items'):''}" aria-pressed="${ds===sel}"><span class="cn">${d}</span><span class="ci">${it.slice(0,3).map(x=>`<i class="w-${esc(x.who||'both')} ${x.ok?'ok':''}"><em>${esc(x.label)}</em></i>`).join('')}${it.length>3?`<b>+${it.length-3}</b>`:''}</span></button>`}
  return`<div class="cal" role="group" aria-label="${MON[m]} ${y}">${h}</div>`}
 const calWrap=(grid,panel)=>`<div class="calwrap">${grid}<div class="calday">${panel}</div></div>`;
-function evMap(list,y,m){const map={},byDay={},dim=new Date(y,m+1,0).getDate(),put=(d,x)=>{(map[d]=map[d]||[]).push({who:wc(x.who),label:x.title,ok:x.done});(byDay[d]=byDay[d]||[]).push(x)};
+function evMap(list,y,m){const map={},byDay={},dim=new Date(y,m+1,0).getDate(),put=(d,x)=>{(map[d]=map[d]||[]).push({who:x._hol?'hol':wc(x.who),label:x.title,ok:x.done});(byDay[d]=byDay[d]||[]).push(x)};
  for(const x of list){if(isYearly(x)){const o=occIn(x,y,m);if(o)put(+o.date.slice(8),o);continue}
   const a=pd(x.date);if(!a)continue;const b=pd(x.end)||a;for(let d=1;d<=dim;d++){const c=new Date(y,m,d);if(c>=a&&c<=b)put(d,x)}}
  return{map,byDay}}
@@ -776,13 +793,13 @@ function pctPaid(mb,k){return mb.T[k].total?Math.round(100-mb.T[k].left/mb.T[k].
 function pctGone(mb,k){const td=new Date().getDate();let r=0;for(const[d,es]of Object.entries(mb.days))if(+d>=td)es.forEach(e=>r+=k==='a'?e.a:e.b);return mb.T[k].total?Math.round(100-r/mb.T[k].total*100):0}
 function vEvents(){
  const t=ymd(new Date()),all=S.events.filter(x=>pass('events',x));
- if(viewOf('events')==='cal'){const{y,m}=cur,{map,byDay}=evMap(all,y,m),sel=selDay('events'),its=(byDay[+sel.slice(8)]||[]).sort(byWhen);
+ if(viewOf('events')==='cal'){const{y,m}=cur,{map,byDay}=evMap([...all,...holMonth(y,m)],y,m),sel=selDay('events'),its=(byDay[+sel.slice(8)]||[]).sort(byWhen);
   return`<div class="sechead"><h1>Events &amp; trips</h1>${viewBtn('events')}${addBtn('events','Add')}</div>${filterBar('events')}${mSw()}
-  ${calWrap(calGrid('events',map),`<h2>${fmtD(sel)}</h2>${its.length?`<div class="list">${its.map(x=>itemRow(x,'events')).join('')}</div>`:dayEmpty('events',sel)}`)}`}
+  ${calWrap(calGrid('events',map),`<h2>${fmtD(sel)}</h2>${its.length?`<div class="list">${its.map(x=>rowOf(x,'events')).join('')}</div>`:dayEmpty('events',sel)}`)}`}
  const yr=all.filter(isYearly).map(x=>asOcc(x)).sort(byWhen),reg=all.filter(x=>!isYearly(x));
  const up=reg.filter(x=>!x.date||(x.end||x.date)>=t).sort(byWhen),past=reg.filter(x=>x.date&&(x.end||x.date)<t).sort(byWhen).reverse();
- let groups={},html='';up.forEach(x=>{const k=x.date?x.date.slice(0,7):'none';(groups[k]=groups[k]||[]).push(x)});
- for(const k of Object.keys(groups).sort())html+=`<h2>${k==='none'?'No date yet':mLabel(k)}</h2><div class="list">${groups[k].map(x=>itemRow(x,'events')).join('')}</div>`;
+ let groups={},html='';[...up,...(filt.events==='all'?holBetween(t,ymd(addDays(new Date(),60))):[])].sort(byWhen).forEach(x=>{const k=x.date?x.date.slice(0,7):'none';(groups[k]=groups[k]||[]).push(x)});
+ for(const k of Object.keys(groups).sort())html+=`<h2>${k==='none'?'No date yet':mLabel(k)}</h2><div class="list">${groups[k].map(x=>rowOf(x,'events')).join('')}</div>`;
  return`<div class="sechead"><h1>Events &amp; trips</h1>${viewBtn('events')}${addBtn('events','Add')}</div>${filterBar('events')}
  <div class="sechead"><h2>Birthdays &amp; anniversaries</h2>${readOnly?'':'<button class="btn sm" data-act="add" data-col="events" data-kind="birthday">＋ Add</button>'}</div>
  ${yr.length?`<div class="list">${yr.map(x=>itemRow(x,'events')).join('')}</div>`:empty('No birthdays or anniversaries yet.')}
@@ -904,7 +921,7 @@ function draw(){queueAlarms();
  if(!sh||sh.col!=='config')applyLook();
  document.documentElement.classList.toggle('isb',me==='b');
  $('#mename').textContent=N(me);$('#meav').textContent=(N(me)[0]||'?').toUpperCase();
- $('#swapRow span').textContent='Switch to '+N(me==='a'?'b':'a');
+ $('#holbtn span').textContent=holOn()?'US holidays on':'US holidays off';$('#swapRow span').textContent='Switch to '+N(me==='a'?'b':'a');
  {const b=$('#sndbtn');b.setAttribute('aria-pressed',OFX.on);b.innerHTML=(OFX.on?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>')+(OFX.on?'Sounds on':'Sounds off')}
  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  let bn='';
@@ -1079,6 +1096,7 @@ document.addEventListener('click',async e=>{
  else if(a==='delsave'){const z=S.saves.find(q=>q.id===id);if(z){await del('saves',id);e.target.closest('.hrow').remove();toast('Removed',{label:'Undo',fn:()=>save('saves',{...z})})}}
  else if(a==='edit'){const it=S[el.dataset.col].find(x=>x.id===id);if(it)openSheet(el.dataset.col,it)}
  else if(a==='setup')openSheet('config');
+ else if(a==='holtog'){ls.set('op.hol',!holOn());toast(holOn()?'Showing US holidays':'Holidays hidden');render()}
  else if(a==='snd'){OFX.toggle();toast(OFX.on?'Sounds on':'Sounds off');render()}
  else if(a==='swapme'){me=me==='a'?'b':'a';ls.set('op.me',me);OFX.bloop(me==='a'?520:660,.08);toast('Using as '+N(me));render()}
  else if(a==='mpick'){pickOpen=!pickOpen;py=cur.y;render()}

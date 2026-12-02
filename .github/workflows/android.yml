@@ -6,7 +6,7 @@ name: Publish app
 on:
   push:
     branches: [main]
-    paths: ["dist/version.json"]
+    paths: ["dist/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
