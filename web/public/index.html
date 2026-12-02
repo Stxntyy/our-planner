@@ -284,7 +284,7 @@ header.top{gap:6px}header.top .icon{width:40px;height:40px}
 @keyframes wA{0%{transform:translate(0,4px)}50%{transform:translate(16px,-3px)}100%{transform:translate(32px,3px)}}
 @keyframes wB{0%{transform:translate(32px,-5px)}50%{transform:translate(16px,3px)}100%{transform:translate(0,-4px)}}
 @keyframes wF{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-5px);opacity:.3}}
-.who{display:flex;align-items:center;gap:10px;border:0;background:var(--me2);color:var(--ink);padding:6px 16px 6px 6px;min-height:0;height:46px;font-weight:700;font-size:15px;max-width:44vw;line-height:1}
+.who{display:flex;align-items:center;gap:10px;border:0;background:var(--me2);color:var(--ink);padding:6px 14px 6px 7px;min-height:0;height:46px;font-weight:700;font-size:15px;max-width:44vw;line-height:1}
 /* one continuous ocean behind everything: the gradient lives on the fixed .sea layer, not on the page body */
 html{background:var(--bgb)!important}
 body,:root[data-sea=beach] body{background:transparent!important}
@@ -293,7 +293,7 @@ body,:root[data-sea=beach] body{background:transparent!important}
 .who #mename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:32px;height:32px;display:grid;place-items:center;background:var(--me);color:#04263a;font-weight:800;flex:none}
 #menu{position:fixed;inset:0;z-index:25}#menu[hidden]{display:none}
-#updRow{border-color:var(--acc);color:var(--acc)}.dver{margin-top:auto;font-size:12px;color:var(--mute);text-align:center;padding-top:10px}
+.drow[hidden],.dver[hidden]{display:none!important}#updRow{border-color:var(--acc);color:var(--acc)}.dver{margin-top:auto;font-size:12px;color:var(--mute);text-align:center;padding-top:10px}
 #menubtn{position:relative}#menubtn.dot:after{content:'';position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:3px;background:#ff7aa2;box-shadow:0 0 0 2px var(--bgt)}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(320px,86vw);background:var(--panel);border-left:1px solid #ffffff2a;padding:14px 14px 24px;display:flex;flex-direction:column;gap:8px;animation:slideIn .3s cubic-bezier(.2,1.1,.4,1);overflow-y:auto}
 @keyframes slideIn{from{transform:translateX(100%)}}
@@ -377,6 +377,10 @@ button,.btn,.chip,.tag,.mini,.paybtn,.links a,.opt span,.icon,.who,.dw,.drow,.ar
 
 #io{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px}#io[hidden]{display:none}
 #io textarea{width:100%;height:220px;margin:8px 0 14px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+#whoPick .wpk{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+#whoPick .wpk button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink);font-weight:700;font-size:18px;border-radius:12px}
+#whoPick .wpk .av{width:56px;height:56px;font-size:24px;background:var(--c)}
+#whoPick .wpk .w-a{--c:var(--a)}#whoPick .wpk .w-b{--c:var(--b)}
 #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:linear-gradient(var(--bgt),var(--bgb))}
 .lbox{width:min(360px,100%);display:grid;gap:12px;justify-items:center;text-align:center}
 .lbox .waves{width:84px;height:84px}.lbox h1{margin:0 0 6px;font-size:34px}
@@ -449,7 +453,6 @@ nav.tabs button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);colo
 .mgrid button.now{box-shadow:inset 0 0 0 2px var(--acc)}
 :root[data-sea=beach] h1{text-shadow:0 2px 14px #0b5f8255}:root[data-sea=beach] h2{color:var(--acc2)}
 :root[data-sea=beach] .day.today{border-color:var(--acc)}
-.who{display:flex;align-items:center;background:var(--me2);border-radius:999px;padding-right:4px}
 .who .mepill{background:none}
 .gear{border:0;background:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
 .gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -475,15 +478,15 @@ nav.tabs button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);colo
 <div class="app">
 <header class="top">
   <div class="brand"><svg class="waves" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="wclip"><rect width="32" height="32" rx="8"/></clipPath></defs><g clip-path="url(#wclip)"><rect width="32" height="32" fill="#0a2236"/><g class="wa"><path d="M-32 13 Q-24 7 -16 13 T0 13 T16 13 T32 13 T48 13 T64 13 V40 H-32Z"/></g><g class="wb"><path d="M-32 19 Q-24 13 -16 19 T0 19 T16 19 T32 19 T48 19 T64 19 V40 H-32Z"/></g><g class="wf"><circle cx="9" cy="12" r="1.4"/><circle cx="23" cy="17" r="1.1"/></g></g></svg><span>Our Planner</span></div>
-  <button class="who" id="mepill" data-act="me" aria-label="Switch who is using the app"><span class="av" id="meav">J</span><span id="mename">John</span></button>
+  <button class="who" id="mepill" data-act="menu" aria-label="Menu"><span class="av" id="meav">J</span><span id="mename">John</span></button>
   <button class="icon" data-act="menu" id="menubtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 <div id="menu" hidden><div class="scrim" data-act="menu"></div><nav class="drawer" aria-label="Menu">
   <div class="dhead"><b>Menu</b><button class="icon" data-act="menu" aria-label="Close menu">✕</button></div>
-  <div class="dlbl">Using the app as</div><div class="dwho" id="dwho"></div>
   <button class="drow" data-act="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
   <button class="drow" data-act="snd" id="sndbtn"></button>
   <button class="drow" data-act="setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Theme, colors &amp; names</button>
+  <button class="drow" data-act="swapme" id="swapRow"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span></span></button>
   <button class="drow" data-act="ioout"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Back up data</button>
   <button class="drow" data-act="ioin"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Restore from backup</button>
   <button class="drow" data-act="logout" id="logoutRow" hidden><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Log out</button>
@@ -810,7 +813,7 @@ function draw(){
  if(!sh||sh.col!=='config')applyLook();
  document.documentElement.classList.toggle('isb',me==='b');
  $('#mename').textContent=N(me);$('#meav').textContent=(N(me)[0]||'?').toUpperCase();
- $('#dwho').innerHTML=['a','b'].map(k=>`<button class="dw ${me===k?'on':''} w-${k}" data-act="setme" data-k="${k}"><span class="av">${esc((N(k)[0]||'?').toUpperCase())}</span>${esc(N(k))}</button>`).join('');
+ $('#swapRow span').textContent='Switch to '+N(me==='a'?'b':'a');
  {const b=$('#sndbtn');b.setAttribute('aria-pressed',OFX.on);b.innerHTML=(OFX.on?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>')+(OFX.on?'Sounds on':'Sounds off')}
  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  let bn='';
@@ -940,7 +943,7 @@ document.addEventListener('click',async e=>{
  else if(a==='edit'){const it=S[el.dataset.col].find(x=>x.id===id);if(it)openSheet(el.dataset.col,it)}
  else if(a==='setup')openSheet('config');
  else if(a==='snd'){OFX.toggle();toast(OFX.on?'Sounds on':'Sounds off');render()}
- else if(a==='me'){me=me==='a'?'b':'a';ls.set('op.me',me);toast('Using as '+N(me));render()}
+ else if(a==='swapme'){me=me==='a'?'b':'a';ls.set('op.me',me);OFX.bloop(me==='a'?520:660,.08);toast('Using as '+N(me));render()}
  else if(a==='mpick'){pickOpen=!pickOpen;py=cur.y;render()}
  else if(a==='yprev'||a==='ynext'){py+=a==='ynext'?1:-1;OFX.bloop(a==='ynext'?620:420,.07);render()}
  else if(a==='mset'){cur={y:py,m:+el.dataset.m};pickOpen=false;OFX.cheer(e.clientX,e.clientY);render()}
@@ -1022,12 +1025,16 @@ function restDB(token){
  setInterval(()=>{if(!document.hidden)pull()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('online',pull);pull();
  const col=c=>({doc:id=>({set:b=>write('PUT',c,id,b),delete:()=>write('DELETE',c,id)}),onSnapshot(next){subs.push({c,next});next({...snap(c),metadata:{fromCache:v<0,hasPendingWrites:false}});return()=>{}}});
  return{collection:col,doc(p){const[c,id]=p.split('/');return{set:b=>write('PUT',c,id,b),delete:()=>write('DELETE',c,id),onSnapshot(next){cfgSubs.push(next);next({exists:!!cfg,data:()=>cfg});return()=>{}}}}}}
-function cloudLogout(){try{localStorage.removeItem('op.tok');localStorage.removeItem('op.cache')}catch(e){}location.reload()}
+function cloudLogout(){try{localStorage.removeItem('op.tok');localStorage.removeItem('op.picked');localStorage.removeItem('op.cache')}catch(e){}location.reload()}
 function showLogin(msg){mode='login';$('#main').innerHTML='';document.body.classList.add('locked');const L=document.createElement('div');L.id='login';
  L.innerHTML=`<form id="loginF" class="lbox" novalidate>${$('.waves').outerHTML.replace(/wclip/g,'wclipL')}<h1>Our Planner</h1><input id="loginC" type="password" autocomplete="current-password" placeholder="Household passcode" aria-label="Household passcode"><p class="lerr" id="lerr" role="alert">${msg?esc(msg):''}</p><button class="btn primary" type="submit">Open</button></form>`;
  document.body.appendChild(L);setTimeout(()=>$('#loginC').focus(),50);
  $('#loginF').addEventListener('submit',async e=>{e.preventDefault();const code=$('#loginC').value.trim();if(!code)return;$('#lerr').textContent='';
   try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code})});if(r.ok){ls.set('op.tok',code);location.reload()}else $('#lerr').textContent=r.status===429?'Too many tries. Wait a minute.':'That passcode didn’t work.'}catch(x){$('#lerr').textContent='Can’t reach the server.'}})}
+function askWho(){const L=document.createElement('div');L.id='login';L.className='whoPick';L.setAttribute('id','whoPick');L.style.cssText='position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:linear-gradient(var(--bgt),var(--bgb))';
+ L.innerHTML=`<div class="lbox"><h1>Who's this?</h1><div class="wpk">${['a','b'].map(k=>`<button type="button" class="w-${k}" data-k="${k}"><span class="av">${esc((N(k)[0]||'?').toUpperCase())}</span>${esc(N(k))}</button>`).join('')}</div></div>`;
+ L.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;me=b.dataset.k;ls.set('op.me',me);ls.set('op.picked',1);try{OFX.bloop(me==='a'?520:660,.1)}catch(x){}L.remove();render()});
+ document.body.appendChild(L)}
 /* ===== Back up / restore ===== */
 function openIO(kind){const box=$('#io');$('#ioT').textContent=kind==='out'?'Back up data':'Restore from backup';const ta=$('#ioX');
  if(kind==='out'){const d={app:'our-planner',v:1,at:new Date().toISOString(),config:S.config};for(const c of COLS)d[c]=S[c];ta.value=JSON.stringify(d);ta.readOnly=true;$('#ioGo').textContent='Copy'}
@@ -1049,6 +1056,7 @@ document.addEventListener('visibilitychange',()=>document.body.classList.toggle(
 {const sea=$('.sea');for(let i=0;i<10;i++){const b=document.createElement('i');b.className='bub';b.style.cssText=`left:${Math.random()*95}%;--s:${6+Math.random()*12}px;--d:${10+Math.random()*8}s;--dl:${-Math.random()*18}s`;sea.appendChild(b)}}
 if(CLOUD)$('#logoutRow').hidden=false;
 render();
+if(!ls.get('op.picked',0)&&(!CLOUD||ls.get('op.tok','')))askWho();
 (async()=>{let d=null;
  if(CLOUD){const tok=ls.get('op.tok','');if(!tok){showLogin();return}d=restDB(tok);if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
  else{try{d=window.claude&&await window.claude.use('db')}catch(e){d=null}}
